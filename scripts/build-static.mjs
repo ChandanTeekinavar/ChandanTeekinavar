@@ -1,7 +1,7 @@
 // Builds the static profile graphics into assets/: banner, stats, stack, route and pass,
 // each in a light and a dark version, and (except the banner) a narrow version for phones.
 // Usage: node scripts/build-static.mjs
-import { C, INK, CREAM, THEMES, inkOn, makeText, svg, panel, box, wave, ship, save } from './lib.mjs';
+import { C, INK, THEMES, inkOn, makeText, svg, panel, box, softShadow, wave, ship, save } from './lib.mjs';
 import { fileURLToPath } from 'node:url';
 
 const OUT = fileURLToPath(new URL('../assets', import.meta.url));
@@ -12,8 +12,8 @@ function banner(t) {
   const T = makeText(), W = 1280, H = 420, quayY = 362, BW = 150, BH = 64, beamY = 34, hx = 1072, hy = 78, drop = quayY - 3 * BH - 12 - hy;
   let sky = '';
   if (t.name === 'light') {
-    const cloud = (x, y, s, cls) => '<g class="' + cls + '"><g transform="translate(' + x + ' ' + y + ') scale(' + s + ')" fill="' + CREAM + '" stroke="' + t.edge + '" stroke-width="2.5"><path d="M0 30a18 18 0 0 1 22-20a24 24 0 0 1 44-2a18 18 0 0 1 26 22z"/></g></g>';
-    sky = '<circle cx="655" cy="96" r="40" fill="' + C.yellow + '" stroke="' + t.edge + '" stroke-width="3"/>' + cloud(560, 150, 1, 'c1') + cloud(880, 84, 0.8, 'c2');
+    const cloud = (x, y, s, cls) => '<g class="' + cls + '"><g transform="translate(' + x + ' ' + y + ') scale(' + s + ')" fill="#fff" opacity=".9"><rect y="6" width="96" height="25" rx="12.5"/><path d="M21 9a20 20 0 0 1 40 0v8h-40z"/></g></g>';
+    sky = '<circle cx="655" cy="96" r="60" fill="' + C.yellow + '" opacity=".12"/><circle cx="655" cy="96" r="50" fill="' + C.yellow + '" opacity=".22"/><circle cx="655" cy="96" r="40" fill="' + C.yellow + '" stroke="' + t.edge + '" stroke-width="3"/>' + cloud(560, 150, 1, 'c1') + cloud(880, 84, 0.8, 'c2');
   } else {
     const stars = [[520, 60, 2.2], [590, 150, 1.6], [700, 200, 2], [770, 120, 1.5], [860, 170, 1.8], [930, 110, 2.2], [1010, 150, 1.5], [470, 130, 1.4], [1190, 120, 1.8], [380, 48, 1.6], [240, 60, 1.3], [1110, 200, 1.4], [610, 250, 1.3], [700, 300, 1.5]];
     sky = stars.map(([x, y, r], i) => '<circle class="st" style="animation-delay:-' + ((i * 0.7) % 4).toFixed(1) + 's" cx="' + x + '" cy="' + y + '" r="' + r + '" fill="#f3ede2"/>').join('') +
@@ -27,6 +27,8 @@ function banner(t) {
   const crane = '<g stroke="' + t.steel + '" stroke-width="6" stroke-linecap="round" fill="none">' +
     '<path d="M722 ' + beamY + 'H1252M738 ' + beamY + 'V' + quayY + 'M1240 ' + beamY + 'V' + quayY + '"/></g>' +
     '<path d="M738 ' + (beamY + 44) + 'L782 ' + beamY + 'M1240 ' + (beamY + 44) + 'L1196 ' + beamY + '" stroke="' + t.steel + '" stroke-width="3" fill="none"/>';
+  // The light theme has the yellow beam of the portfolio crane.
+  const beam = t.soft ? '<rect x="716" y="' + (beamY - 7) + '" width="542" height="14" rx="2" fill="' + C.yellow + '" stroke="' + t.edge + '" stroke-width="3"/>' : '';
   // The hooked container hangs on two cables. The cables are long lines clipped at the trolley, so they
   // appear to pay out as the group moves down.
   const hook = '<clipPath id="cc"><rect x="' + (hx - 10) + '" y="' + (beamY + 12) + '" width="' + (BW + 30) + '" height="' + H + '"/></clipPath>' +
@@ -34,16 +36,18 @@ function banner(t) {
     '<path d="M' + (hx + 34) + ' -300V' + (hy - 6) + 'M' + (hx + BW - 34) + ' -300V' + (hy - 6) + '" stroke="' + t.steel + '" stroke-width="3" fill="none"/>' +
     '<rect x="' + (hx + 10) + '" y="' + (hy - 8) + '" width="' + (BW - 20) + '" height="10" rx="2" fill="' + t.steel + '"/>' +
     box(T, t, hx, hy, BW, BH, C.orange, 'CI/CD') + '</g></g>' +
-    '<rect x="' + (hx + 20) + '" y="' + (beamY - 10) + '" width="' + (BW - 40) + '" height="24" rx="4" fill="' + C.yellow + '" stroke="' + t.edge + '" stroke-width="3"/>';
+    '<rect x="' + (hx + 20) + '" y="' + (beamY - 10) + '" width="' + (BW - 40) + '" height="24" rx="4" fill="' + (t.soft ? t.steel : C.yellow) + '" stroke="' + t.edge + '" stroke-width="3"/>';
   const inner = sky +
     '<rect x="0" y="' + quayY + '" width="' + W + '" height="' + (H - quayY) + '" fill="' + t.bg2 + '"/>' +
     '<path d="M0 ' + quayY + 'H' + W + '" stroke="' + (t.name === 'light' ? t.edge : t.line) + '" stroke-width="3"/>' +
-    crane + rows.map((r) => box(T, t, r[0], r[1], BW, BH, r[2], r[3])).join('') + hook +
-    '<rect x="69" y="67" width="318" height="50" rx="25" fill="' + t.edge + '"/>' +
-    '<rect x="64" y="62" width="318" height="50" rx="25" fill="' + C.yellow + '" stroke="' + t.edge + '" stroke-width="3"/>' +
-    T.text('DEVOPS ENGINEER', 223, 97, { font: 'mono', size: 27, fill: INK, anchor: 'middle', spacing: 2.5 }) +
+    crane + beam + rows.map((r) => box(T, t, r[0], r[1], BW, BH, r[2], r[3])).join('') + hook +
+    (t.soft
+      ? '<g transform="rotate(-1.2 223 87)"><rect x="64" y="62" width="318" height="50" rx="5" fill="' + t.edge + '"/>' + T.text('DEVOPS ENGINEER', 223, 97, { font: 'mono', size: 27, fill: t.bg, anchor: 'middle', spacing: 2.5 }) + '</g>'
+      : '<rect x="69" y="67" width="318" height="50" rx="25" fill="' + t.edge + '"/>' +
+        '<rect x="64" y="62" width="318" height="50" rx="25" fill="' + C.yellow + '" stroke="' + t.edge + '" stroke-width="3"/>' +
+        T.text('DEVOPS ENGINEER', 223, 97, { font: 'mono', size: 27, fill: INK, anchor: 'middle', spacing: 2.5 })) +
     T.text('Chandan', 58, 222, { font: 'display', size: 112, fill: t.text, spacing: -3 }) +
-    T.text('Teekinavar', 58, 326, { font: 'display', size: 112, fill: t.text, spacing: -3 }) +
+    T.text('Teekinavar', 58, 326, { font: 'display', size: 112, fill: t.soft ? C.cobalt : t.text, spacing: -3 }) +
     T.text('KUBERNETES · GITOPS · TERRAFORM · AWS · GCP · AZURE', 64, 399, { font: 'mono', size: 19, fill: t.muted, spacing: 1 });
   const style = '.hook{animation:lower 12s ease-in-out infinite}@keyframes lower{0%,3%{transform:translateY(0)}34%,62%{transform:translateY(' + drop + 'px)}94%,100%{transform:translateY(0)}}' +
     '.c1{animation:drift 26s ease-in-out infinite alternate}.c2{animation:drift 34s ease-in-out infinite alternate-reverse}@keyframes drift{from{transform:translateX(-14px)}to{transform:translateX(30px)}}' +
@@ -64,7 +68,7 @@ function stats(t, narrow) {
   const rowsN = STATS.length / cols, H = 14 + rowsN * bh + (rowsN - 1) * 22 + 22;
   let out = '';
   STATS.forEach(([num, l1, l2, color], i) => {
-    const x = x0 + (i % cols) * (bw + gap), y = 14 + Math.floor(i / cols) * (bh + 22), ink = inkOn(color);
+    const x = x0 + (i % cols) * (bw + gap), y = 14 + Math.floor(i / cols) * (bh + 22), ink = inkOn(color, t);
     out += box(T, t, x, y, bw, bh, color, '', { ribStep: 14 }) +
       T.text(num, x + 24, y + 74, { font: 'display', size: 62, fill: ink, spacing: -1.5 }) +
       T.text(l1, x + 26, y + 106, { font: 'body', size: 19.5, fill: ink }) + T.text(l2, x + 26, y + 131, { font: 'body', size: 19.5, fill: ink });
@@ -115,7 +119,7 @@ function route(t, narrow) {
   const title = 'Experience. ' + STOPS.map((s) => s[1] + ' at ' + s[2] + ', ' + s[0].toLowerCase()).join('. ') + '.';
   if (narrow) {
     const W = 640, H = 450, seaY = 360;
-    let inner = '<rect y="' + seaY + '" width="' + W + '" height="' + (H - seaY) + '" fill="' + t.sea + '"/>' + wave(-10, W + 100, seaY + 30, t.text, { opacity: 0.22, cls: 'w1' }) + wave(4, W + 100, seaY + 60, t.text, { opacity: 0.22, cls: 'w2' }) +
+    let inner = '<rect y="' + seaY + '" width="' + W + '" height="' + (H - seaY) + '" fill="' + t.sea + '"/>' + wave(-10, W + 100, seaY + 30, t.wave, { opacity: t.waveOpacity, cls: 'w1' }) + wave(4, W + 100, seaY + 60, t.wave, { opacity: t.waveOpacity, cls: 'w2' }) +
       '<path class="rt" d="M72 330V70"' + dash + '/>';
     STOPS.forEach((s, i) => {
       const y = 82 + i * 140;
@@ -127,7 +131,7 @@ function route(t, narrow) {
     return svg(W, H, T, panel(W, H, t, inner), { title, style: SEA });
   }
   const W = 1280, H = 330, seaY = 246, ry = 208, xs = [150, 590];
-  let inner = '<rect y="' + seaY + '" width="' + W + '" height="' + (H - seaY) + '" fill="' + t.sea + '"/>' + wave(-10, W + 100, seaY + 30, t.text, { opacity: 0.22, cls: 'w1' }) + wave(4, W + 100, seaY + 58, t.text, { opacity: 0.22, cls: 'w2' }) +
+  let inner = '<rect y="' + seaY + '" width="' + W + '" height="' + (H - seaY) + '" fill="' + t.sea + '"/>' + wave(-10, W + 100, seaY + 30, t.wave, { opacity: t.waveOpacity, cls: 'w1' }) + wave(4, W + 100, seaY + 58, t.wave, { opacity: t.waveOpacity, cls: 'w2' }) +
     '<path class="rt" d="M60 ' + ry + 'C300 ' + (ry - 26) + ' 420 ' + (ry + 20) + ' 590 ' + ry + 'S900 ' + (ry - 22) + ' 1030 ' + ry + '"' + dash + '/>';
   STOPS.forEach((s, i) => {
     const x = xs[i];
@@ -169,7 +173,7 @@ function pass(t, narrow) {
       lab('HAIL THE CAPTAIN', cut + 36, 62, INK) + T.text(EMAIL, cut + 36, 134, { font: 'mono', size: fit(T, EMAIL, x2 - cut - 70, 'mono', 26), fill: INK }) +
       T.text('Email is the fastest way to reach me.', cut + 36, 170, { font: 'body', size: 16.5, fill: INK }) + bars(cut + 36, 204, x2 - cut - 72, 46);
   }
-  const ticket = '<rect x="' + (x1 + 7) + '" y="' + (y1 + 7) + '" width="' + (x2 - x1) + '" height="' + (y2 - y1) + '" rx="22" fill="' + t.edge + '" mask="url(#tk)"/>' +
+  const ticket = (t.soft ? softShadow(x1, y1, x2 - x1, y2 - y1, 22, 7, ' mask="url(#tk)"') : '<rect x="' + (x1 + 7) + '" y="' + (y1 + 7) + '" width="' + (x2 - x1) + '" height="' + (y2 - y1) + '" rx="22" fill="' + t.edge + '" mask="url(#tk)"/>') +
     '<g mask="url(#tk)"><clipPath id="tc"><rect x="' + x1 + '" y="' + y1 + '" width="' + (x2 - x1) + '" height="' + (y2 - y1) + '" rx="22"/></clipPath>' +
     '<g clip-path="url(#tc)"><rect x="' + x1 + '" y="' + y1 + '" width="' + (x2 - x1) + '" height="' + (y2 - y1) + '" fill="' + t.surface + '"/>' + stub + '</g>' +
     '<rect x="' + x1 + '" y="' + y1 + '" width="' + (x2 - x1) + '" height="' + (y2 - y1) + '" rx="22" fill="none" stroke="' + t.edge + '" stroke-width="3"/>' +
