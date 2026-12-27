@@ -2,7 +2,7 @@
 // taller stacks for busier weeks. Run daily by .github/workflows/contribution-yard.yml.
 // Usage: GITHUB_TOKEN=... node scripts/build-contributions.mjs [login]
 // Without a token it reads the public contribution calendar page instead of the GraphQL API.
-import { C, CREAM, THEMES, makeText, svg, panel, wave, save } from './lib.mjs';
+import { C, THEMES, makeText, svg, panel, wave, save } from './lib.mjs';
 import { fileURLToPath } from 'node:url';
 
 const OUT = fileURLToPath(new URL('../assets', import.meta.url));
@@ -54,13 +54,13 @@ function yard(t, data, narrow) {
   const T = makeText(), W = narrow ? 640 : 1280, H = 400, deck = 290, seaY = 332, MAXH = 7;
   const all = data.weeks, max = Math.max(1, ...all.map((w) => w.count));
   const weeks = narrow ? all.slice(-26) : all;
-  const x0 = narrow ? 118 : 142, x1 = narrow ? 596 : 1192, pitch = (x1 - x0) / weeks.length, cw = Math.min(17, pitch - 3), ch = 17, py = 19.5;
+  const x0 = narrow ? 118 : 142, x1 = narrow ? 596 : 1192, pitch = (x1 - x0) / weeks.length, cw = Math.min(17, pitch - 3), ch = narrow ? 13.5 : 17, py = narrow ? 15.5 : 19.5;
   const cols = [C.cobalt, C.orange, C.yellow, C.green, C.crimson];
   let inner = '<rect y="' + seaY + '" width="' + W + '" height="' + (H - seaY) + '" fill="' + t.sea + '"/>';
   // bridge and funnel at the stern
   const bx = narrow ? 34 : 56;
   inner += '<rect x="' + (bx + 16) + '" y="' + (deck - 116) + '" width="20" height="30" fill="' + C.crimson + '" stroke="' + t.edge + '" stroke-width="3"/>' +
-    '<rect x="' + bx + '" y="' + (deck - 88) + '" width="60" height="90" rx="4" fill="' + CREAM + '" stroke="' + t.edge + '" stroke-width="3"/>' +
+    '<rect x="' + bx + '" y="' + (deck - 88) + '" width="60" height="90" rx="4" fill="' + t.paper + '" stroke="' + t.edge + '" stroke-width="3"/>' +
     [0, 1, 2].map((i) => '<rect x="' + (bx + 10) + '" y="' + (deck - 76 + i * 24) + '" width="40" height="11" rx="2" fill="' + C.cobalt + '"/>').join('');
   // cargo
   let cargo = '', labels = '', lastMonth = -1;
@@ -76,7 +76,7 @@ function yard(t, data, narrow) {
   const hl = narrow ? 18 : 38, hr = W - hl;
   inner += cargo + '<path d="M' + hl + ' ' + deck + 'H' + hr + 'L' + (hr - 44) + ' ' + (deck + 58) + 'H' + (hl + 28) + 'Z" fill="' + t.hull + '" stroke="' + t.edge + '" stroke-width="3" stroke-linejoin="round"/>' +
     '<path d="M' + (hl + 20) + ' ' + (deck + 42) + 'H' + (hr - 33) + '" stroke="' + C.crimson + '" stroke-width="8"/>' + labels +
-    wave(-10, W, seaY + 26, t.text, { opacity: 0.22 }) + wave(4, W, seaY + 50, t.text, { opacity: 0.22 });
+    wave(-10, W, seaY + 26, t.wave, { opacity: t.waveOpacity }) + wave(4, W, seaY + 50, t.wave, { opacity: t.waveOpacity });
   // heading
   const total = data.total.toLocaleString('en-US');
   if (narrow) {
